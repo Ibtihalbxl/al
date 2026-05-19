@@ -38,6 +38,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-serif font-bold text-2xl text-primary tracking-tight">
+            <img src="/logo-dog.jpg" alt="AlloDresseur" className="w-10 h-10 rounded-full object-cover border-2 border-secondary/40" />
             Allo<span className="text-secondary">Dresseur</span>
           </Link>
 
@@ -139,7 +140,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <footer className="bg-primary text-primary-foreground py-12">
         <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <Link href="/" className="font-serif font-bold text-2xl mb-4 block">
+            <Link href="/" className="flex items-center gap-2 font-serif font-bold text-2xl mb-4">
+              <img src="/logo-dog.jpg" alt="AlloDresseur" className="w-9 h-9 rounded-full object-cover border-2 border-secondary/50" />
               Allo<span className="text-secondary">Dresseur</span>
             </Link>
             <p className="text-primary-foreground/80 text-sm mt-4 leading-relaxed">

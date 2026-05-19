@@ -6,6 +6,56 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ─── AlloDresseur Brand Theme ─────────────────────────────────────────── */
+:root {
+  /* Core palette (from logo) */
+  /* Primary: very dark reddish-brown  #3B1008  → hsl(10 78% 14%) */
+  /* Secondary: warm golden amber      #F5A623  → hsl(37 91% 54%) */
+  /* Background: warm cream            #FDF8F0  → hsl(36 93% 97%) */
+
+  --background:        36 60% 97%;
+  --foreground:        10 78% 12%;
+
+  --card:              0 0% 100%;
+  --card-foreground:   10 78% 12%;
+  --card-border:       36 25% 88%;
+
+  --popover:           0 0% 100%;
+  --popover-foreground: 10 78% 12%;
+  --popover-border:    36 25% 88%;
+
+  --primary:           10 78% 14%;
+  --primary-foreground: 36 60% 97%;
+  --primary-border:    oklch(from hsl(10 78% 14%) calc(l - 0.08) c h);
+
+  --secondary:         37 91% 54%;
+  --secondary-foreground: 10 78% 10%;
+  --secondary-border:  oklch(from hsl(37 91% 54%) calc(l - 0.08) c h);
+
+  --muted:             36 30% 93%;
+  --muted-foreground:  18 18% 48%;
+  --muted-border:      36 20% 85%;
+
+  --accent:            37 91% 54%;
+  --accent-foreground: 10 78% 10%;
+  --accent-border:     oklch(from hsl(37 91% 54%) calc(l - 0.08) c h);
+
+  --destructive:       0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: oklch(from hsl(0 72% 51%) calc(l - 0.08) c h);
+
+  --border:            36 20% 86%;
+  --input:             36 20% 86%;
+  --ring:              37 91% 54%;
+
+  --radius:            0.75rem;
+
+  --app-font-sans:     'DM Sans', 'Inter', sans-serif;
+  --app-font-serif:    'Playfair Display', 'Georgia', serif;
+  --app-font-mono:     'JetBrains Mono', monospace;
+}
+
+/* ─── Tailwind v4 theme mapping ─────────────────────────────────────────── */
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -31,7 +81,7 @@
 
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-muted-border: var(--muted-border);
+  --color-muted-border: hsl(var(--muted-border));
 
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
@@ -49,4 +99,17 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ─── Base styles ───────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
