@@ -1,44 +1,33 @@
-import { useState, useEffect } from "react";
+import { useUser, useClerk } from "@clerk/react";
 import { useLocation } from "wouter";
 
-export type Role = "admin" | "client" | null;
-
 export function useAuth() {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem("allodresseur_token"));
-  const [role, setRole] = useState<Role>(() => localStorage.getItem("allodresseur_role") as Role);
-  const [client, setClient] = useState<any>(() => {
-    const stored = localStorage.getItem("allodresseur_client");
-    return stored ? JSON.parse(stored) : null;
-  });
-
+  const { user, isLoaded, isSignedIn } = useUser();
+  const { signOut } = useClerk();
   const [, setLocation] = useLocation();
 
-  const login = (newToken: string, newRole: Role, newClient?: any) => {
-    localStorage.setItem("allodresseur_token", newToken);
-    if (newRole) localStorage.setItem("allodresseur_role", newRole);
-    if (newClient) localStorage.setItem("allodresseur_client", JSON.stringify(newClient));
-    
-    setToken(newToken);
-    setRole(newRole);
-    setClient(newClient);
+  const logout = () => {
+    signOut({ redirectUrl: "/" });
   };
 
-  const logout = () => {
-    localStorage.removeItem("allodresseur_token");
-    localStorage.removeItem("allodresseur_role");
-    localStorage.removeItem("allodresseur_client");
-    setToken(null);
-    setRole(null);
-    setClient(null);
-    setLocation("/");
-  };
+  const client = user
+    ? {
+        id: null as null,
+        name: user.fullName ?? user.firstName ?? user.username ?? "Client",
+        email: user.primaryEmailAddress?.emailAddress ?? "",
+        phone: user.primaryPhoneNumber?.phoneNumber ?? null,
+      }
+    : null;
 
   return {
-    token,
-    role,
+    token: null,
+    role: isSignedIn ? ("client" as const) : null,
     client,
-    login,
+    login: (_token: string, _role: "client" | "admin" | null, _client?: unknown) => {},
     logout,
-    isAuthenticated: !!token,
+    isAuthenticated: !!isSignedIn,
+    isLoaded,
   };
 }
+
+export type Role = "admin" | "client" | null;

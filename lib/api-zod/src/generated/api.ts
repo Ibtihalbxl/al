@@ -231,13 +231,15 @@ export const DeleteServiceParams = zod.object({
  * @summary List orders
  */
 export const ListOrdersQueryParams = zod.object({
-  "clientId": zod.coerce.number().optional()
+  "clientId": zod.coerce.number().optional(),
+  "clientEmail": zod.coerce.string().optional()
 })
 
 export const ListOrdersResponseItem = zod.object({
   "id": zod.number(),
   "clientId": zod.number().nullish(),
   "clientName": zod.string(),
+  "clientEmail": zod.string().nullish(),
   "items": zod.array(zod.object({
   "productId": zod.number(),
   "name": zod.string(),
@@ -257,6 +259,7 @@ export const ListOrdersResponse = zod.array(ListOrdersResponseItem)
 export const CreateOrderBody = zod.object({
   "clientId": zod.number().nullish(),
   "clientName": zod.string(),
+  "clientEmail": zod.string().nullish(),
   "items": zod.array(zod.object({
   "productId": zod.number(),
   "name": zod.string(),
@@ -282,6 +285,7 @@ export const UpdateOrderStatusResponse = zod.object({
   "id": zod.number(),
   "clientId": zod.number().nullish(),
   "clientName": zod.string(),
+  "clientEmail": zod.string().nullish(),
   "items": zod.array(zod.object({
   "productId": zod.number(),
   "name": zod.string(),
@@ -337,6 +341,7 @@ export const GetDashboardStatsResponse = zod.object({
   "id": zod.number(),
   "clientId": zod.number().nullish(),
   "clientName": zod.string(),
+  "clientEmail": zod.string().nullish(),
   "items": zod.array(zod.object({
   "productId": zod.number(),
   "name": zod.string(),

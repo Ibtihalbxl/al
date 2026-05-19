@@ -11,6 +11,8 @@ export interface OrderInput {
   /** @nullable */
   clientId?: number | null;
   clientName: string;
+  /** @nullable */
+  clientEmail?: string | null;
   items: OrderItem[];
   total: number;
 }

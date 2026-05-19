@@ -8,4 +8,5 @@
 
 export type ListOrdersParams = {
 clientId?: number;
+clientEmail?: string;
 };

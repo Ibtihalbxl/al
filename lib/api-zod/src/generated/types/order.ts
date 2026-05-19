@@ -13,6 +13,8 @@ export interface Order {
   /** @nullable */
   clientId?: number | null;
   clientName: string;
+  /** @nullable */
+  clientEmail?: string | null;
   items?: OrderItem[];
   total: number;
   status: OrderStatus;

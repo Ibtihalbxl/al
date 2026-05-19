@@ -1,23 +1,25 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@clerk/react";
 import { PublicLayout } from "./PublicLayout";
 
 export function ClientLayout({ children }: { children: ReactNode }) {
-  const { isAuthenticated, role } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
   const [, setLocation] = useLocation();
 
-  useEffect(() => {
-    if (!isAuthenticated || role !== "client") {
-      setLocation("/connexion");
-    }
-  }, [isAuthenticated, role, setLocation]);
-
-  if (!isAuthenticated || role !== "client") {
-    return null; // Will redirect
+  if (!isLoaded) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-muted/30">
+        <div className="animate-pulse text-muted-foreground">Chargement...</div>
+      </div>
+    );
   }
 
-  // Wraps the client area in the public layout so they still see the main site navigation
+  if (!isSignedIn) {
+    setLocation("/connexion");
+    return null;
+  }
+
   return (
     <PublicLayout>
       <div className="container mx-auto px-4 py-8">

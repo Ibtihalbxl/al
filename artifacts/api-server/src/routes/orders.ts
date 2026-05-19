@@ -9,6 +9,7 @@ function formatOrder(o: typeof ordersTable.$inferSelect) {
     id: o.id,
     clientId: o.clientId ?? null,
     clientName: o.clientName,
+    clientEmail: o.clientEmail ?? null,
     items: (o.items as unknown[]) ?? [],
     total: Number(o.total),
     status: o.status,
@@ -18,11 +19,14 @@ function formatOrder(o: typeof ordersTable.$inferSelect) {
 
 router.get("/orders", async (req, res) => {
   try {
-    const { clientId } = req.query;
+    const { clientId, clientEmail } = req.query;
     let rows = await db.select().from(ordersTable).orderBy(ordersTable.createdAt);
     if (clientId) {
       const id = Number(clientId);
       rows = rows.filter((r) => r.clientId === id);
+    }
+    if (clientEmail && typeof clientEmail === "string") {
+      rows = rows.filter((r) => r.clientEmail === clientEmail);
     }
     res.json(rows.map(formatOrder));
   } catch (err) {
@@ -32,11 +36,11 @@ router.get("/orders", async (req, res) => {
 });
 
 router.post("/orders", async (req, res) => {
-  const { clientId, clientName, items, total } = req.body;
+  const { clientId, clientName, clientEmail, items, total } = req.body;
   try {
     const [order] = await db
       .insert(ordersTable)
-      .values({ clientId: clientId ?? null, clientName, items, total: String(total), status: "pending" })
+      .values({ clientId: clientId ?? null, clientName, clientEmail: clientEmail ?? null, items, total: String(total), status: "pending" })
       .returning();
     res.status(201).json(formatOrder(order));
   } catch (err) {

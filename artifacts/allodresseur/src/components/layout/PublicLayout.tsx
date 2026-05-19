@@ -1,16 +1,16 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useCart } from "@/hooks/use-cart";
-import { useAuth } from "@/hooks/use-auth";
+import { useUser, useClerk } from "@clerk/react";
 import { ShoppingBag, User, Menu, X, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { itemCount } = useCart();
-  const { isAuthenticated, role, logout } = useAuth();
+  const { user, isSignedIn } = useUser();
+  const { signOut } = useClerk();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -65,16 +65,18 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 </Badge>
               )}
             </Link>
-            
-            {isAuthenticated && role === "client" ? (
+
+            {isSignedIn ? (
               <div className="hidden md:flex items-center gap-2">
                 <Link href="/espace-client">
                   <Button variant="outline" size="sm" className="gap-2">
                     <User className="w-4 h-4" />
-                    Mon Espace
+                    {user?.firstName ?? "Mon Espace"}
                   </Button>
                 </Link>
-                <Button variant="ghost" size="sm" onClick={logout}>Déconnexion</Button>
+                <Button variant="ghost" size="sm" onClick={() => signOut({ redirectUrl: "/" })}>
+                  Déconnexion
+                </Button>
               </div>
             ) : (
               <Link href="/connexion" className="hidden md:block">
@@ -85,7 +87,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </Link>
             )}
 
-            <button 
+            <button
               className="md:hidden p-2 text-foreground"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
@@ -108,12 +110,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </Link>
             ))}
             <div className="h-px bg-border my-2" />
-            {isAuthenticated && role === "client" ? (
+            {isSignedIn ? (
               <>
                 <Link href="/espace-client" className="text-lg font-medium p-2" onClick={() => setIsMobileMenuOpen(false)}>
                   Mon Espace
                 </Link>
-                <button className="text-left text-lg font-medium p-2 text-destructive" onClick={() => { logout(); setIsMobileMenuOpen(false); }}>
+                <button
+                  className="text-left text-lg font-medium p-2 text-destructive"
+                  onClick={() => { signOut({ redirectUrl: "/" }); setIsMobileMenuOpen(false); }}
+                >
                   Déconnexion
                 </button>
               </>

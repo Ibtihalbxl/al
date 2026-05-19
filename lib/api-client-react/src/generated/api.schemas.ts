@@ -155,6 +155,8 @@ export interface Order {
   /** @nullable */
   clientId?: number | null;
   clientName: string;
+  /** @nullable */
+  clientEmail?: string | null;
   items?: OrderItem[];
   total: number;
   status: OrderStatus;
@@ -165,6 +167,8 @@ export interface OrderInput {
   /** @nullable */
   clientId?: number | null;
   clientName: string;
+  /** @nullable */
+  clientEmail?: string | null;
   items: OrderItem[];
   total: number;
 }
@@ -188,5 +192,6 @@ category?: string;
 
 export type ListOrdersParams = {
 clientId?: number;
+clientEmail?: string;
 };
 

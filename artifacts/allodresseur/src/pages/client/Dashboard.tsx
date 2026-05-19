@@ -1,4 +1,4 @@
-import { useAuth } from "@/hooks/use-auth";
+import { useUser } from "@clerk/react";
 import { useListOrders, getListOrdersQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Package, Clock, CheckCircle, Truck, XCircle, AlertCircle } from "lucide-react";
@@ -6,34 +6,46 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 
-const STATUS_INFO: Record<string, { label: string; icon: any; colorClass: string }> = {
+const STATUS_INFO: Record<string, { label: string; icon: typeof Clock; colorClass: string }> = {
   pending: { label: "En attente", icon: Clock, colorClass: "text-amber-500 bg-amber-500/10" },
   processing: { label: "En traitement", icon: Package, colorClass: "text-blue-500 bg-blue-500/10" },
   shipped: { label: "Expédiée", icon: Truck, colorClass: "text-indigo-500 bg-indigo-500/10" },
   delivered: { label: "Livrée", icon: CheckCircle, colorClass: "text-green-500 bg-green-500/10" },
-  cancelled: { label: "Annulée", icon: XCircle, colorClass: "text-red-500 bg-red-500/10" }
+  cancelled: { label: "Annulée", icon: XCircle, colorClass: "text-red-500 bg-red-500/10" },
 };
 
 export default function ClientDashboard() {
-  const { client } = useAuth();
-  
+  const { user, isLoaded } = useUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+
   const { data: orders, isLoading } = useListOrders(
-    { clientId: client?.id },
-    { query: { enabled: !!client?.id, queryKey: getListOrdersQueryKey({ clientId: client?.id }) } }
+    { clientEmail: email },
+    { query: { enabled: !!email, queryKey: getListOrdersQueryKey({ clientEmail: email }) } }
   );
 
-  if (!client) return null;
+  if (!isLoaded) {
+    return (
+      <div className="space-y-4">
+        {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
+  const fullName = user.fullName ?? user.firstName ?? user.username ?? "Client";
+  const phone = user.primaryPhoneNumber?.phoneNumber ?? null;
 
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-serif font-bold text-primary mb-2">Mon Espace</h1>
-        <p className="text-muted-foreground">Bienvenue, {client.name}. Gérez vos informations et suivez vos commandes.</p>
+        <p className="text-muted-foreground">Bienvenue, {fullName}. Gérez vos informations et suivez vos commandes.</p>
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
         {/* Profile Card */}
-        <Card className="md:col-span-1 border-border h-fit">
+        <Card className="md:col-span-1 border-border h-fit" data-testid="card-profile">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <User className="w-5 h-5" /> Informations
@@ -42,27 +54,31 @@ export default function ClientDashboard() {
           <CardContent className="space-y-4">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Nom complet</p>
-              <p className="font-medium text-foreground">{client.name}</p>
+              <p className="font-medium text-foreground" data-testid="text-username">{fullName}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Email</p>
-              <p className="font-medium text-foreground">{client.email}</p>
+              <p className="font-medium text-foreground" data-testid="text-email">{email}</p>
             </div>
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Téléphone</p>
-              <p className="font-medium text-foreground">{client.phone || "Non renseigné"}</p>
-            </div>
+            {phone && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Téléphone</p>
+                <p className="font-medium text-foreground">{phone}</p>
+              </div>
+            )}
             <div className="pt-4 mt-4 border-t border-border">
               <p className="text-sm font-medium text-muted-foreground">Membre depuis</p>
               <p className="font-medium text-foreground">
-                {format(new Date(client.createdAt), "d MMMM yyyy", { locale: fr })}
+                {user.createdAt
+                  ? format(new Date(user.createdAt), "d MMMM yyyy", { locale: fr })
+                  : "—"}
               </p>
             </div>
           </CardContent>
         </Card>
 
         {/* Orders Card */}
-        <Card className="md:col-span-2 border-border">
+        <Card className="md:col-span-2 border-border" data-testid="card-orders">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Package className="w-5 h-5" /> Mes Commandes
@@ -71,16 +87,15 @@ export default function ClientDashboard() {
           <CardContent>
             {isLoading ? (
               <div className="space-y-4">
-                {[1, 2].map(i => <Skeleton key={i} className="h-32 w-full" />)}
+                {[1, 2].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
               </div>
             ) : orders && orders.length > 0 ? (
               <div className="space-y-4">
                 {orders.map((order) => {
-                  const statusInfo = STATUS_INFO[order.status] || { label: order.status, icon: AlertCircle, colorClass: "text-muted-foreground bg-muted" };
+                  const statusInfo = STATUS_INFO[order.status] ?? { label: order.status, icon: AlertCircle, colorClass: "text-muted-foreground bg-muted" };
                   const StatusIcon = statusInfo.icon;
-                  
                   return (
-                    <div key={order.id} className="border border-border rounded-lg p-4 bg-card hover:bg-accent/5 transition-colors">
+                    <div key={order.id} className="border border-border rounded-lg p-4 bg-card hover:bg-accent/5 transition-colors" data-testid={`card-order-${order.id}`}>
                       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-4 pb-4 border-b border-border">
                         <div>
                           <p className="font-bold text-primary">Commande #{order.id}</p>
