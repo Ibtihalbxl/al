@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AlloDresseur"
+version = "1.0.0"
+id = "artifacts/allodresseur"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25539
+
+[services.development]
+run = "pnpm --filter @workspace/allodresseur run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/allodresseur", "run", "build" ]
+publicDir = "artifacts/allodresseur/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25539"
+BASE_PATH = "/"
