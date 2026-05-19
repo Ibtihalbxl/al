@@ -15,7 +15,7 @@ export default function Home() {
               L'éducation bienveillante pour un compagnon épanoui
             </h1>
             <p className="text-lg md:text-xl mb-8 text-primary-foreground/90">
-              AlloDresseur est votre partenaire de confiance au Maroc pour l'éducation canine et les produits premium pour chiens.
+              AlloDresseur est votre partenaire de confiance à Témara, Rabat et Salé pour l'éducation canine bienveillante et les produits premium pour chiens.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link href="/services">

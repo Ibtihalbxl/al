@@ -2,9 +2,10 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useCart } from "@/hooks/use-cart";
 import { useUser, useClerk } from "@clerk/react";
-import { ShoppingBag, User, Menu, X, Phone } from "lucide-react";
+import { ShoppingBag, User, Menu, X, Phone, Instagram, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -29,8 +30,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <Phone className="w-4 h-4" />
           <span>+212 600 000 000</span>
         </div>
-        <div className="hidden md:block">
-          Fès, Maroc — L'expert de confiance pour votre chien
+        <div className="hidden md:flex items-center gap-4">
+          <span>Témara · Rabat · Salé — L'expert de confiance pour votre chien</span>
+          <a
+            href="https://www.instagram.com/allodresseur.ma/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-secondary transition-colors"
+            aria-label="Instagram"
+          >
+            <Instagram className="w-4 h-4" />
+          </a>
         </div>
       </div>
 
@@ -135,6 +145,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">
         {children}
       </main>
+      <WhatsAppButton />
 
       {/* Footer */}
       <footer className="bg-primary text-primary-foreground py-12">
@@ -168,9 +179,33 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div>
             <h3 className="font-bold mb-4">Contact</h3>
             <ul className="space-y-2 text-sm text-primary-foreground/80">
-              <li>Fès, Maroc</li>
-              <li>contact@allodresseur.ma</li>
+              <li>Témara · Rabat · Salé, Maroc</li>
+              <li>
+                <a href="mailto:contact@allodresseur.ma" className="hover:text-secondary transition-colors">
+                  contact@allodresseur.ma
+                </a>
+              </li>
               <li>+212 600 000 000</li>
+              <li className="pt-2 flex gap-3">
+                <a
+                  href="https://www.instagram.com/allodresseur.ma/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-secondary transition-colors"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-5 h-5" />
+                </a>
+                <a
+                  href="https://wa.me/212600000000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#25D366] transition-colors"
+                  aria-label="WhatsApp"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                </a>
+              </li>
             </ul>
           </div>
         </div>
